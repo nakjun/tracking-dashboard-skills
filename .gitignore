@@ -1,0 +1,27 @@
+# Development environments
+__pycache__/
+*.py[cod]
+.venv/
+node_modules/
+.DS_Store
+.env
+.env.*
+
+# Local runs and experiment artifacts
+private/
+logs/
+runs/
+reports/
+datasets/
+checkpoints/
+wandb/
+*.log
+*.pt
+*.pth
+*.ckpt
+*.safetensors
+*.csv
+*.parquet
+*.npy
+*.npz
+*.jsonl

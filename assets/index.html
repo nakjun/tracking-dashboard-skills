@@ -1,0 +1,217 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Training Monitor · 학습 모니터</title>
+    <link rel="preload" href="/font.woff2" as="font" type="font/woff2" crossorigin />
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8'/%3E%3Cpath d='M5 17H10L14 7L19 25L22 17H27' stroke='white' fill='none' stroke-width='3'/%3E%3C/svg%3E"
+    />
+    <link href="/ui.css" rel="stylesheet" />
+    <script defer src="/app.js"></script>
+  </head>
+  <body>
+    <header>
+      <div class="wrap bar">
+        <div class="brand">
+          <svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true">
+            <rect width="32" height="32" rx="9" />
+            <path
+              d="M5 17H10L14 7L19 25L22 17H27"
+              fill="none"
+              stroke="white"
+              stroke-width="2.4"
+              stroke-linejoin="round"
+              stroke-linecap="round"
+            /></svg
+          >Training Monitor
+        </div>
+        <nav>
+          <a href="#overview">학습 현황</a><a href="#validation">검증 분석</a
+          ><a href="#compare">실험 비교</a>
+        </nav>
+        <div class="sync">
+          <i id="lamp"></i><span id="sync">화면 준비 중</span
+          ><button id="refresh" title="지금 새로고침" aria-label="지금 새로고침">
+            <svg viewBox="0 0 24 24"><path d="M20 10a8.1 8.1 0 1 0-.7 6M20 4v6h-6" /></svg>
+          </button>
+        </div>
+      </div>
+    </header>
+    <main class="wrap">
+      <div id="boot" role="alert">
+        화면을 시작하지 못했습니다. <a href="">페이지 다시 불러오기</a> · 계속되면 /app.js 응답을
+        확인하세요.
+      </div>
+      <div id="warning" role="status" hidden></div>
+      <div class="heading">
+        <div>
+          <div class="group">
+            <h1 id="title">학습 현황</h1>
+            <span id="badge"></span>
+          </div>
+          <div id="subtitle" class="muted">실험 정보를 불러오는 중</div>
+        </div>
+        <div class="controls" id="tools">
+          <button id="follow" class="outline">현재 학습</button
+          ><select aria-label="모델 선택" id="arm"></select
+          ><select aria-label="시드 선택" id="seed"></select>
+        </div>
+      </div>
+      <div id="overview" class="page">
+        <div id="kpi" class="cards"></div>
+        <div class="cols">
+          <section class="panel">
+            <div class="top">
+              <h2 id="lossTitle">학습 손실</h2>
+              <div class="controls small">
+                <select id="chartMode" aria-label="학습 차트 항목">
+                  <option value="loss">배치 손실</option>
+                  <option value="epoch">Epoch 평균 손실</option>
+                  <option value="lr">학습률</option></select
+                ><button
+                  class="export outline"
+                  data-csv="train"
+                  title="학습 기록 CSV 다운로드"
+                  aria-label="학습 기록 CSV 다운로드"
+                ></button>
+              </div>
+            </div>
+            <div id="trainLegend" class="legend"></div>
+            <div id="trainChart" class="plot"></div>
+            <div id="trainFoot"></div>
+          </section>
+          <section class="panel">
+            <div class="top">
+              <h2>GPU 모니터</h2>
+              <span class="meta">장치 전체 · 최근 10분 · 4초 간격</span>
+            </div>
+            <div id="gpu"></div>
+          </section>
+        </div>
+        <div class="panel sectionGap">
+          <div class="top">
+            <h2>검증 결과 <span class="meta">특이도 ≥ 95%</span></h2>
+            <a class="go" href="#validation">혼동행렬 · 상세 분석 <span>↗</span></a>
+          </div>
+          <div id="overviewVal" class="scroll"></div>
+        </div>
+        <section class="panel sectionGap">
+          <div class="top">
+            <h2>학습 일정 <span id="total"></span></h2>
+            <a class="go" href="#compare">실험 비교 <span>↗</span></a>
+          </div>
+          <div id="grid" class="scroll"></div>
+        </section>
+        <details class="panel sectionGap">
+          <summary>학습 설정과 시스템 정보</summary>
+          <div id="specs"></div>
+        </details>
+      </div>
+      <div id="validation" class="page" hidden>
+        <div class="top filters">
+          <div class="controls">
+            <select id="epoch" aria-label="검증 epoch 선택"></select
+            ><button class="outline" id="best">최고 AP</button>
+          </div>
+          <div class="controls">
+            <label for="cut">판정 기준</label
+            ><select id="cut">
+              <option value="sp95">특이도 ≥ 95%</option>
+              <option value="sp90">특이도 ≥ 90%</option>
+              <option value="sp99">특이도 ≥ 99%</option>
+              <option value="p50">확률 0.5</option></select
+            ><button class="outline export" data-csv="val" aria-label="검증 결과 CSV 다운로드">
+              CSV
+            </button>
+          </div>
+        </div>
+        <div id="valnote"></div>
+        <div id="valcards" class="cards"></div>
+        <div class="cols half">
+          <section class="panel">
+            <div class="top">
+              <h2>혼동행렬</h2>
+              <div class="seg">
+                <button data-unit="n" class="on">건수</button><button data-unit="rate">행 비율</button>
+              </div>
+            </div>
+            <div id="matrix"></div>
+          </section>
+          <section class="panel">
+            <div class="top">
+              <h2>분류 지표</h2>
+              <span class="meta" id="cutlabel"></span>
+            </div>
+            <div id="classification"></div>
+          </section>
+        </div>
+        <div class="cols half sectionGap">
+          <section class="panel">
+            <div class="top">
+              <h2>검증 추이</h2>
+              <div class="legend"><span>AP</span><span class="ink">AUROC</span></div>
+            </div>
+            <div class="plot" id="metricChart"></div>
+          </section>
+          <section class="panel">
+            <div class="top">
+              <h2 id="curveTitle">ROC 곡선</h2>
+              <div class="seg">
+                <button class="on" data-curve="roc">ROC</button><button data-curve="pr">PR</button>
+              </div>
+            </div>
+            <div class="plot" id="curve"></div>
+          </section>
+        </div>
+        <section class="panel sectionGap">
+          <div class="top">
+            <h2>Epoch별 검증 기록</h2>
+            <span class="meta">행을 선택해 해당 회차 확인</span>
+          </div>
+          <div id="history" class="scroll"></div>
+        </section>
+        <section class="panel sectionGap">
+          <div class="top">
+            <h2>학습 손실 구성</h2>
+            <span class="meta">전체 평균 · 개별 손실은 가중치 적용 전</span>
+          </div>
+          <div class="scroll" id="parts"></div>
+        </section>
+      </div>
+      <div id="compare" class="page" hidden>
+        <div class="cards" id="queueCards"></div>
+        <section class="panel">
+          <div class="top">
+            <h2>모델별 학습 현황</h2>
+            <div class="controls small">
+              <select id="filter" aria-label="시드 필터">
+                <option value="">전체 시드</option></select
+              ><button class="export outline" data-csv="compare" aria-label="모델 비교 CSV 다운로드">
+                CSV
+              </button>
+            </div>
+          </div>
+          <div class="scroll" id="jobs"></div>
+        </section>
+        <section class="panel sectionGap">
+          <div class="top">
+            <h2>최종 시험 성능</h2>
+            <div class="controls small">
+              <select id="resultseed" aria-label="시험 시드"></select
+              ><select id="cohort" aria-label="시험 코호트"></select>
+            </div>
+          </div>
+          <div class="scroll" id="tests"></div>
+        </section>
+      </div>
+      <footer>
+        <span>Training Monitor　/　<span id="runid"></span></span
+        ><span>시간 기준 KST　·　5초마다 자동 갱신</span>
+      </footer>
+    </main>
+    <div id="tip" hidden></div>
+  </body>
+</html>

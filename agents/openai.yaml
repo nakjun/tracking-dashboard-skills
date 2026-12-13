@@ -1,0 +1,4 @@
+interface:
+  display_name: "Tracking Dashboard"
+  short_description: "학습 로그와 GPU, 검증 지표를 실시간으로 보여 주는 대시보드 제작 및 점검"
+  default_prompt: "Use $tracking-dashboard to build and verify a live training dashboard for this project."
